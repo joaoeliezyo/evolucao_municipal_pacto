@@ -66,10 +66,20 @@ def test_position_cannot_overflow_sqlite():
         import_service.parse_excel(excel([('BETANIA', 2**64, 'JANEIRO')]), 'a.xlsx', 2026, 0)
 
 
-def test_security_headers_and_no_cache_for_review():
+def test_security_headers_and_no_cache_for_review(tmp_path, monkeypatch):
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    import app.main as web
+    from app.database import Base
+    engine = create_engine(f'sqlite:///{tmp_path / "security.db"}',
+                           connect_args={'check_same_thread': False})
+    Base.metadata.create_all(engine)
+    monkeypatch.setattr(web, 'engine', engine)
+    monkeypatch.setattr(web, 'SessionLocal', sessionmaker(bind=engine))
     with TestClient(app) as client:
         response = client.post('/imports/confirm', data={'token': 'unknown'})
         assert response.headers['x-content-type-options'] == 'nosniff'
         assert response.headers['x-frame-options'] == 'DENY'
         assert response.headers['referrer-policy'] == 'same-origin'
         assert response.headers['cache-control'] == 'no-store'
+    engine.dispose()

@@ -1,8 +1,8 @@
 {% macro evolution(value) -%}
 {% if value is none %}<span class="hint">Sem comparação</span>{% elif value > 0 %}<span class="up">↑ +{{ ('%g' | format(value)).replace('.', ',') }}</span>{% elif value < 0 %}<span class="down">↓ {{ ('%g' | format(value)).replace('.', ',') }}</span>{% else %}<span class="neutral">→ 0</span>{% endif %}
 {%- endmacro %}
-{% macro history_chart(charts) -%}
-<div class="chart-wrap"><canvas id="history-chart" aria-label="Histórico das posições municipais" role="img">Consulte as posições nas tabelas e cards desta página.</canvas></div>
+{% macro history_chart(charts, description_id=none) -%}
+<div class="chart-wrap"><canvas id="history-chart" {% if description_id %}aria-describedby="{{ description_id }}"{% endif %} aria-label="Histórico das posições municipais" role="img">Consulte as posições nas tabelas e cards desta página.</canvas></div>
 <script type="application/json" id="chart-data">{{ charts | tojson }}</script>
 <p id="chart-message" class="hint" hidden>O gráfico não pôde ser carregado. As posições continuam disponíveis nas tabelas e cards.</p>
 {%- endmacro %}
@@ -12,4 +12,12 @@
 {% set name = ['ouro', 'prata', 'bronze'][rank - 1] %}
 <img class="municipal-medal" src="/assets/{{ name }}.svg" alt="Medalha de {{ name }}: {{ rank }}º lugar no ranking de evolução" title="{{ rank }}º lugar no ranking de evolução" width="28" height="34">
 {% endif %}
+{%- endmacro %}
+
+{% macro accumulated_chart(items) -%}
+<div class="accumulated-scroll"><div class="accumulated-chart" style="height: {{ [240, items | length * 48 + 50] | max }}px"><canvas id="accumulated-chart" role="img" aria-label="Evolução acumulada dos municípios. Valores positivos indicam posições ganhas; negativos, posições perdidas. Consulte os dados a seguir."></canvas></div></div>
+<script type="application/json" id="accumulated-data">{{ items | tojson }}</script>
+<details class="accumulated-details"><summary>Consultar dados da evolução acumulada</summary><div class="table-wrap"><table><thead><tr><th>Município</th><th>Início</th><th>Atual</th><th>Evolução</th><th>Situação</th></tr></thead><tbody>
+{% for item in items %}<tr><td>{{ item.nome }}</td><td>{{ item.mes_inicial }}: {{ item.posicao_inicial }}º</td><td>{{ item.mes_atual }}: {{ item.posicao_atual }}º</td><td>{{ evolution(item.evolucao) }}</td><td>{{ item.situacao }}</td></tr>{% endfor %}
+</tbody></table></div></details>
 {%- endmacro %}

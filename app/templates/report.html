@@ -1,25 +1,29 @@
-{% from 'macros.html' import evolution, medal %}
+{% from 'macros.html' import evolution %}
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório Pacto · {{ period_label }}</title><style>{{ report_fonts }}
-{{ report_css }}</style></head><body>
-{% for page_number, page_title in [(1, 'Indicadores do período'), (2, 'Posições e histórico no ano'), (3, 'Evolução dos municípios')] %}
+{{ report_css }}</style></head><body class="bg-light-surface text-light-on-surface font-body antialiased">
+{% for page_number, page_title in [(1, 'Indicadores do período'), (2, 'Posições e evolução acumulada'), (3, 'Séries históricas mensais')] %}
 <article class="report-page">
-<header class="report-header"><img class="report-brand" src="/static/brand/brasao-pi.png" alt="Governo do Piauí" width="52" height="58"><div><p>JUCEPI · PACTO PELO PIAUÍ</p><h1>Evolução dos municípios no ranking de agilidade</h1></div><div class="report-heading-period"><strong>{{ period_label }}</strong><span>{{ page_title }}</span></div></header>
-<div class="report-body">
+<header class="report-header bg-light-primary-container text-light-on-primary">
+<img class="report-header-logo" src="{{ report_logo }}" alt="Logo institucional" width="51" height="44">
+<div class="report-heading"><p class="font-label text-label-sm text-light-on-primary-container uppercase tracking-wider">Junta Comercial do Piauí · JUCEPI</p><h1 class="font-headline text-headline-lg">Ranking de agilidade dos municípios {{ ano }}</h1></div>
+<div class="report-heading-period"><span class="report-period-pill font-label text-label-sm"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>{{ meses[mes-1] | title }} / {{ ano }}</span><p class="font-body text-body-sm text-light-on-primary-container">{{ page_title }}</p></div>
+</header>
+<div class="report-body reference-panel">
 {% if page_number == 1 %}
-{% include 'partials/indicators.html' %}
+<div class="report-kpis">
+<section class="report-filter-context bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5" aria-labelledby="report-filters-title"><h2 id="report-filters-title" class="font-headline text-title-md">Período e município</h2><dl class="report-filter-values"><div><dt class="font-label text-label-md text-light-on-surface-variant">Ano</dt><dd class="font-label text-title-md">{{ ano }}</dd></div><div><dt class="font-label text-label-md text-light-on-surface-variant">Mês de referência</dt><dd class="font-label text-title-md">{{ meses[mes-1] | title }}</dd></div><div><dt class="font-label text-label-md text-light-on-surface-variant">Município</dt><dd class="font-label text-title-md">{{ filter_label }}</dd></div></dl></section>
+{% include 'partials/dashboard_indicators.html' %}
+</div>
 {% elif page_number == 2 %}
-<div class="report-overview">{% include 'partials/positions.html' %}<section><h2>Histórico no ano</h2><p class="hint">Histórico até {{ period_label }}. Quanto menor a posição, melhor.</p><div class="report-history">{{ history_svg }}</div></section></div>
+<div class="report-overview dashboard-comparison grid grid-cols-1 lg:grid-cols-12 gap-6">{% include 'partials/dashboard_positions.html' %}{% include 'partials/dashboard_accumulated.html' %}</div>
 {% else %}
-<div class="report-municipalities" style="grid-template-columns:repeat({{ card_columns }},minmax(0,1fr));grid-template-rows:repeat({{ card_rows }},minmax(0,1fr))">
-{% for row in rows %}
-<section class="report-municipal-card">
-<div class="municipal-card-heading"><span class="municipal-badge">{{ row.ranking_evolucao if row.ranking_evolucao is not none else '—' }}</span><h2>{{ row.nome }} {{ medal(row.ranking_evolucao) }}</h2></div>
-<div class="report-mini">{{ mini_svgs[loop.index0] }}</div>
-<div class="report-summary"><div><span>Anterior ({{ meses[(mes-2) % 12][:3] }})</span><strong>{{ (row.anterior | string) ~ 'º' if row.anterior is not none else '—' }}</strong></div><b aria-hidden="true">→</b><div><span>Atual ({{ meses[mes-1][:3] }})</span><strong>{{ row.posicao }}º</strong></div><div class="report-evolution"><span>Evolução</span>{{ evolution(row.evolucao) }}</div></div>
-</section>
-{% endfor %}</div>
+<section class="report-histories" aria-labelledby="report-history-title"><div><h2 id="report-history-title" class="font-headline text-headline-sm">Séries históricas mensais (Jan–{{ meses[mes-1][:3] | title }} {{ ano }})</h2><p class="font-body text-body-sm text-light-on-surface-variant">Posições em cada mês. Quanto menor a posição, melhor o desempenho.</p></div>
+<div id="sparkline-grid" class="report-municipalities grid gap-4 items-stretch" style="grid-template-columns:repeat({{ card_columns }},minmax(0,1fr));grid-template-rows:repeat({{ card_rows }},minmax(0,1fr))">{% for row in rows %}{% set series = charts[loop.index0] %}{% include 'partials/municipal_card.html' %}{% endfor %}</div></section>
 {% endif %}
 </div>
-<footer class="report-footer"><span>{{ period_label }} · {{ filter_label }}</span><span>Gerado em {{ generated_at }} (Fortaleza) · {{ page_number }}/3</span></footer>
+<footer class="report-footer bg-light-primary-container text-light-on-primary">
+<div class="report-footer-institution"><img class="report-footer-logo" src="{{ report_logo }}" alt="Logo institucional" width="70" height="61"><div><p class="font-headline text-title-md">JUCEPI · PACTO PELO PIAUÍ</p><p class="font-body text-body-sm text-light-on-primary-container">Junta Comercial do Estado do Piauí · jucepi@jucepi.pi.gov.br</p></div></div>
+<div class="report-footer-context"><p class="font-body text-body-sm">{{ period_label }} · {{ filter_label }}</p><p class="font-body text-body-sm text-light-on-primary-container">Gerado em {{ generated_at }} (Teresina) · {{ page_number }}/3</p></div>
+</footer>
 </article>
 {% endfor %}</body></html>

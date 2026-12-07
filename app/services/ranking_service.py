@@ -76,13 +76,25 @@ def dashboard(session, ano=None, mes=None, municipio_id=None):
                 acumulada_comparaveis=len(accumulated),
                 acumulada_sem_comparacao=len(rows) - len(accumulated))
     charts = []
+    accumulated_chart = []
     for row in rows:
         points = [r for r in all_rows if r['municipio_id'] == row['municipio_id']
                   and r['ano'] == selected_year and r['mes'] <= selected_month]
+        first = points[0]
+        value = first['posicao'] - row['posicao'] if len(points) >= 2 else None
+        accumulated_chart.append(dict(
+            municipio_id=row['municipio_id'], nome=row['nome'],
+            mes_inicial=MESES[first['mes'] - 1], posicao_inicial=first['posicao'],
+            mes_atual=MESES[selected_month - 1], posicao_atual=row['posicao'],
+            evolucao=value, situacao=('Sem comparação' if value is None else
+                                     'Melhorou' if value > 0 else
+                                     'Piorou' if value < 0 else 'Permaneceu estável')))
         by_month = {p['mes']: p['posicao'] for p in points}
         charts.append(dict(nome=row['nome'], labels=[MESES[m - 1] for m in range(1, selected_month + 1)],
                            values=[by_month.get(m) for m in range(1, selected_month + 1)]))
-    return dict(anos=years, meses_disponiveis=months, ano=selected_year, mes=selected_month,
+    accumulated_chart.sort(key=lambda item: (item['evolucao'] is None,
+                                             -(item['evolucao'] or 0), item['nome']))
+    return dict(accumulated_data=accumulated_chart, anos=years, meses_disponiveis=months, ano=selected_year, mes=selected_month,
                 municipios=municipalities, municipio_id=municipio_id, rows=rows, table_rows=table_rows,
                 ranking=ranking, subida=positive[0] if positive else None,
                 queda=negative[0] if negative else None, charts=charts, kpis=kpis)

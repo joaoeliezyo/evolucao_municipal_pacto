@@ -1,4 +1,4 @@
-"""Relatórios 16:10 com textos HTML/SVG pesquisáveis e captura PNG."""
+"""Relatórios 16:10 com os componentes do dashboard e gráficos vetoriais."""
 import base64
 from datetime import datetime
 from html import escape
@@ -6,6 +6,7 @@ from io import BytesIO
 from math import ceil
 import os
 from pathlib import Path
+import re
 import shutil
 from tempfile import TemporaryDirectory
 from threading import BoundedSemaphore
@@ -15,10 +16,9 @@ from zoneinfo import ZoneInfo
 from markupsafe import Markup
 from playwright.sync_api import sync_playwright, Error as BrowserError
 
+from ..presentation import municipality_name
 from .import_service import MESES
 
-COLORS = ['#1558b0', '#15803d', '#be123c', '#7c3aed', '#b45309', '#0e7490',
-          '#4338ca', '#a21caf', '#4d7c0f', '#c2410c', '#334155', '#047857']
 EXPORT_SLOTS = BoundedSemaphore(2)
 
 
@@ -26,77 +26,61 @@ class ExportUnavailable(Exception):
     pass
 
 
-def svg_chart(series, mini=False):
-    width, height = (440, 90) if mini else (800, 640)
-    positions = [v for s in series for v in s['values'] if v is not None]
-    highest = max(positions, default=1)
-    lowest = min(positions, default=1)
-    spread = max(highest - lowest, 20)
-    low = max(1, lowest - spread * .4) if mini else 1 - max(2, highest * .12)
-    high = highest + spread * (.5 if mini else .08)
-    left, right, top = (26, 26, 20) if mini else (62, 30, 30)
-    bottom = height - (24 if mini else 145)
-    n = len(series[0]['labels']) if series else 0
-    x = lambda i: left + (width - left - right) * (i / (n - 1) if n > 1 else .5)
-    y = lambda value: top + (bottom - top) * (value - low) / (high - low)
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-label="Histórico das posições">']
-    out.append('<g font-family="Inter, Arial, sans-serif" fill="#21135b">')
-    if not mini:
-        for i in range(6):
-            value = round(1 + (highest - 1) * i / 5)
-            py = y(value)
-            out.append(f'<line x1="{left}" y1="{py:.2f}" x2="{width-right}" y2="{py:.2f}" stroke="#e5e7eb"/>')
-            out.append(f'<text x="{left-12}" y="{py+5:.2f}" text-anchor="end" font-size="16">{value}</text>')
-    out.append(f'<line x1="{left}" y1="{bottom}" x2="{width-right}" y2="{bottom}" stroke="#e5e7eb"/>')
-    for i, label in enumerate(series[0]['labels'] if series else []):
-        out.append(f'<text x="{x(i):.2f}" y="{bottom+22}" text-anchor="middle" font-size="{12 if mini else 16}">{escape(label[:3].title())}</text>')
-    for index, item in enumerate(series):
-        color = '#1e40af' if mini else COLORS[index % len(COLORS)]
-        path = []
-        connected = False
-        for i, value in enumerate(item['values']):
-            if value is None:
-                connected = False
-                continue
-            path.append(f'{"L" if connected else "M"}{x(i):.2f},{y(value):.2f}')
-            connected = True
-        out.append(f'<path d="{" ".join(path)}" fill="none" stroke="{color}" stroke-width="2.5"/>')
-        for i, value in enumerate(item['values']):
-            if value is None:
-                continue
-            out.append(f'<circle cx="{x(i):.2f}" cy="{y(value):.2f}" r="{4 if mini else 3}" fill="{color}"/>')
-            if mini:
-                out.append(f'<text x="{x(i):.2f}" y="{y(value)-10:.2f}" text-anchor="middle" font-size="12" font-weight="bold">{value}º</text>')
-    if not mini:
-        for i, item in enumerate(sorted(enumerate(series), key=lambda pair: pair[1]['nome'])):
-            index, data = item
-            px, py = 24 + i % 3 * 260, height - 96 + i // 3 * 24
-            out.append(f'<line x1="{px}" y1="{py}" x2="{px+20}" y2="{py}" stroke="{COLORS[index % len(COLORS)]}" stroke-width="3"/>')
-            out.append(f'<text x="{px+26}" y="{py+4}" font-size="12">{escape(data["nome"])}</text>')
-    out.append('</g></svg>')
+def svg_sparkline(series):
+    """Static version of the site's filled line chart, preserving gaps and real positions."""
+    width, height = 440, 96
+    values = [value for value in series['values'] if value is not None]
+    low, high = min(values, default=1), max(values, default=1)
+    if low == high:
+        low, high = low - 1, high + 1
+    count = len(series['values'])
+    x = lambda index: 30 + (width - 60) * (index / (count - 1) if count > 1 else .5)
+    y = lambda value: 14 + (height - 28) * (value - low) / (high - low)
+    segments, current = [], []
+    for index, value in enumerate(series['values']):
+        if value is None:
+            if current:
+                segments.append(current)
+                current = []
+        else:
+            current.append((x(index), y(value), index))
+    if current:
+        segments.append(current)
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" preserveAspectRatio="none" role="img" aria-label="Histórico de {escape(municipality_name(series["nome"]), quote=True)}">']
+    for segment in segments:
+        points = ' '.join(f'{px:.2f},{py:.2f}' for px, py, _ in segment)
+        area = f'{segment[0][0]:.2f},{height-14} {points} {segment[-1][0]:.2f},{height-14}'
+        out.append(f'<polygon points="{area}" fill="#d9e2ff" fill-opacity=".45"/>')
+        out.append(f'<polyline points="{points}" fill="none" stroke="#16428b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')
+        for px, py, index in segment:
+            last = index == count - 1
+            out.append(f'<circle cx="{px:.2f}" cy="{py:.2f}" r="{4.5 if last else 3}" fill="{ "#002c69" if last else "#16428b"}" stroke="#fff" stroke-width="1.5"/>')
+    out.append('</svg>')
     return Markup(''.join(out))
 
 
 def build_report(context, templates, root):
     context = dict(context)
     context['meses'] = MESES
-    context['history_svg'] = svg_chart(context['charts'])
-    context['mini_svgs'] = [svg_chart([item], mini=True) for item in context['charts']]
-    context['card_rows'] = max(1, ceil(len(context['rows']) / 3))
-    context['card_columns'] = min(3, len(context['rows']))
+    context['report_mode'] = True
+    context['mini_svgs'] = [svg_sparkline(item) for item in context['charts']]
+    context['card_columns'] = min(4, max(1, len(context['rows'])))
+    context['card_rows'] = max(1, ceil(len(context['rows']) / context['card_columns']))
     context['period_label'] = f'{MESES[context["mes"] - 1]} / {context["ano"]}'
     selected = next((m.nome_exibicao for m in context['municipios'] if m.id == context['municipio_id']), None)
-    context['filter_label'] = selected or 'Todos os municípios'
+    context['filter_label'] = municipality_name(selected) if selected else 'Todos os municípios'
     context['generated_at'] = datetime.now(ZoneInfo('America/Fortaleza')).strftime('%d/%m/%Y %H:%M')
-    context['report_fonts'] = Markup((root / 'static' / 'fonts' / 'fonts.css').read_text().replace('url(./', f'url({(root / "static" / "fonts").as_uri()}/'))
-    context['report_css'] = Markup((root / 'static' / 'report.css').read_text())
-    html = templates.get_template('report.html').render(**context)
-    for medal in ('ouro', 'prata', 'bronze'):
-        data = base64.b64encode((root.parent / 'assets' / f'{medal}.svg').read_bytes()).decode()
-        html = html.replace(f'/assets/{medal}.svg', f'data:image/svg+xml;base64,{data}')
-    image = base64.b64encode((root / 'static' / 'brand' / 'brasao-pi.png').read_bytes()).decode()
-    html = html.replace('/static/brand/brasao-pi.png', f'data:image/png;base64,{image}')
-    return html
+    font_root = root / 'static' / 'fonts' / 'reference'
+    def embed_font(match):
+        data = base64.b64encode((font_root / match[1].strip("\"' ")).read_bytes()).decode()
+        return f'url(data:font/ttf;base64,{data})'
+    fonts = re.sub(r'url\(([^)]+)\)', embed_font, (font_root / 'fonts.css').read_text())
+    context['report_fonts'] = Markup(fonts)
+    context['report_css'] = Markup('\n'.join((root / 'static' / name).read_text()
+                                           for name in ('reference.css', 'ui.css', 'report.css')))
+    logo = base64.b64encode((root / 'static' / 'brand' / 'logo independente.svg').read_bytes()).decode()
+    context['report_logo'] = f'data:image/svg+xml;base64,{logo}'
+    return templates.get_template('report.html').render(**context)
 
 
 def render_export(html, format_name, filename_prefix):
@@ -117,7 +101,7 @@ def render_export(html, format_name, filename_prefix):
                 page.goto(report.as_uri(), wait_until='load')
                 page.evaluate('document.fonts.ready')
                 # A missing card or clipped text must not produce an incomplete report.
-                overflow = page.locator('.report-body').evaluate_all(
+                overflow = page.locator('.report-body, .report-body article, .report-overview > *, .report-footer').evaluate_all(
                     '(items) => items.some(item => item.scrollHeight > item.clientHeight + 2 || item.scrollWidth > item.clientWidth + 2)')
                 if overflow:
                     raise ExportUnavailable('O conteúdo não coube no relatório. Tente filtrar um município.')

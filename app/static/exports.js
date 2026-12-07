@@ -43,6 +43,6 @@ if (exportControl) {
     if (!exportControl.contains(event.target)) exportControl.open = false;
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {exportControl.open = false; exportControl.querySelector('summary').focus();}
+    if (event.key === 'Escape' && exportControl.open) {exportControl.open = false; exportControl.querySelector('summary').focus();}
   });
 }

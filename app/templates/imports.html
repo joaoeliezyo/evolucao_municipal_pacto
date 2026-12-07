@@ -6,26 +6,29 @@
 
 {% if error %}<p class="message error" role="alert">{{ error }}</p>{% endif %}
 {% if success %}<p class="message success" role="status">{{ success }}</p>{% endif %}
-<section><h2>Importar Excel</h2>
+<section aria-labelledby="import-title" class="import-card reference-import"><div class="import-intro"><div class="w-14 h-14 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center"><span class="material-symbols-outlined text-[28px]" aria-hidden="true">upload_file</span></div><div class="max-w-md flex flex-col gap-1"><h2 id="import-title" class="font-headline text-headline-sm text-light-on-surface">{{ 'Revisar importação' if preview else 'Importar planilha mensal (.xlsx)' }}</h2><p class="font-body text-body-md text-light-on-surface-variant text-pretty">{{ 'Confira os períodos validados antes de confirmar a atualização do ranking.' if preview else 'Selecione o arquivo oficial de apuração da JUCEPI para atualizar o ranking de agilidade dos municípios.' }}</p></div></div>
 {% if preview %}
-<form action="/imports/confirm" method="post">
+<form aria-labelledby="import-title" action="/imports/confirm" method="post">
 <input type="hidden" name="token" value="{{ preview.token }}">
 <div class="preview"><h3>Resumo da validação</h3><p>{{ preview.arquivo }}: {{ preview.quantidade }} registros para {{ ano }}.</p><p>Meses: {% for m in preview.meses %}{{ meses[m-1] }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
 <p>O arquivo validado está pronto para importação. Confirme em até 30 minutos.</p>
 {% if preview.existentes %}<p>Já existem dados em: {% for m in preview.existentes %}{{ meses[m-1] }}{% if not loop.last %}, {% endif %}{% endfor %}.</p><label class="check"><input type="checkbox" name="substituir" value="true" required>Confirmo a substituição das competências presentes no arquivo.</label>{% endif %}
 <button type="submit">Confirmar importação</button> <a href="/imports">Escolher outro arquivo</a></div>
 {% else %}
-<form action="/imports" method="post" enctype="multipart/form-data">
-<label>Planilha Excel<input name="arquivo" type="file" accept=".xlsx" required></label>
-<p class="hint">Até 10 MB. Aba Planilha1 com as colunas MUNICIPIO, POSIÇÃO e MÊS.</p>
-<div class="fields"><label>Ano de referência<input name="ano" type="number" min="1900" max="2100" value="{{ ano }}" placeholder="2026" required></label>
-<label>Mês de referência<select name="mes"><option value="0">Todos os meses do arquivo</option>{% for nome in meses %}<option value="{{ loop.index }}" {% if mes == loop.index %}selected{% endif %}>{{ nome }}</option>{% endfor %}</select></label></div>
+<form aria-labelledby="import-title" action="/imports" method="post" enctype="multipart/form-data">
+<input class="file-input" id="import-file" name="arquivo" type="file" accept=".xlsx" aria-label="Planilha Excel" aria-describedby="file-instructions selected-file" tabindex="-1" required>
+<button class="select-file-button inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded bg-light-primary-container text-light-on-primary font-label text-label-lg hover:bg-light-primary" type="button" id="choose-file" aria-controls="import-file" aria-describedby="file-instructions selected-file"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_open</span>Selecionar arquivo Excel</button><p class="hint" id="selected-file" aria-live="polite"></p>
+<p id="file-instructions" class="hint">Até 10 MB. Aba Planilha1 com as colunas MUNICIPIO, POSIÇÃO e MÊS.</p>
+<div class="fields"><label for="import-year">Ano de referência<input id="import-year" name="ano" type="number" min="1900" max="2100" value="{{ ano }}" placeholder="2026" required></label>
+<label for="import-month">Mês de referência<select id="import-month" name="mes"><option value="0">Todos os meses do arquivo</option>{% for nome in meses %}<option value="{{ loop.index }}" {% if mes == loop.index %}selected{% endif %}>{{ nome }}</option>{% endfor %}</select></label></div>
 <button type="submit">Validar e revisar</button>
 {% endif %}
 </form></section>
-<section><h2>Competências armazenadas</h2>
-{% if periodos %}<div class="table-wrap"><table><thead><tr><th>Período</th><th>Registros</th><th>Arquivo</th><th>Importação (UTC)</th></tr></thead><tbody>{% for periodo, count in periodos %}<tr><td>{{ meses[periodo.mes-1] }}/{{ periodo.ano }}</td><td>{{ count }}</td><td>{{ periodo.arquivo_nome }}</td><td>{{ periodo.importado_em.strftime('%d/%m/%Y %H:%M') }}</td></tr>{% endfor %}</tbody></table></div>
+<section aria-labelledby="stored-periods-title"><h2 id="stored-periods-title">Competências armazenadas</h2>
+{% if periodos %}<div class="table-wrap"><table aria-labelledby="stored-periods-title"><thead><tr><th scope="col">Período</th><th scope="col">Registros</th><th scope="col">Arquivo</th><th scope="col">Importação (UTC)</th></tr></thead><tbody>{% for periodo, count in periodos %}<tr><th scope="row">{{ meses[periodo.mes-1] }}/{{ periodo.ano }}</th><td>{{ count }}</td><td>{{ periodo.arquivo_nome }}</td><td><time datetime="{{ periodo.importado_em.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{{ periodo.importado_em.strftime('%d/%m/%Y %H:%M') }}</time></td></tr>{% endfor %}</tbody></table></div>
 {% else %}<p>Nenhuma competência importada ainda.</p>{% endif %}
 </section>
 
 {% endblock %}
+
+{% block scripts %}<script src="/static/imports.js" defer></script>{% endblock %}

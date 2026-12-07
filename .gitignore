@@ -1,26 +1,96 @@
+# Python: ambientes locais, bytecode e caches de ferramentas
 .venv/
+venv/
+env/
 __pycache__/
+*.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.hypothesis/
+.tox/
+.nox/
+
+# Cobertura e relatórios de testes (configurações como .coveragerc ficam versionáveis)
+.coverage
+.coverage.*
+/htmlcov/
+/coverage.xml
+/junit.xml
+/test-results/
+/playwright-report/
+/blob-report/
+
+# Configurações e credenciais locais; o exemplo de ambiente deve ser versionado
+.env
+.env.*
+!.env.example
+.aws/
+.ssh/
+.docker/config.json
+.docker/contexts/
+.docker/buildx/
+/.secrets/
+*.key
+*.p12
+*.pfx
+
 # Dados locais: recriados pela aplicação ou transferidos separadamente
 /data/
+*.db
+*.db-*
+*.sqlite*
+/backups/
 
-# Testes, documentação e planilha de exemplo
-/tests/*
-!/tests/test_security.py
-/README.md
-/01_PRD.md
-/02_ARQUITETURA.md
-/03_MODELO_DADOS.sql
-/04_CONTRATO_EXCEL.md
-/06_CHECKLIST_TESTES.md
-/07_UI_SPEC.md
-/08_ESTADO_PROJETO.md
-/COLOCAÇÃO PACTO.xlsx
+# Pacotes de distribuição e artefatos gerados localmente
+/dist/
+/build/
+*.egg-info/
+.eggs/
+/output/
+/exports/
+/tmp/
+/temp/
+# Downloads gerados pela aplicação, quando salvos na raiz do repositório
+/pacto-*.pdf
+/pacto-*.zip
+/pacto-*.png
+/pacto-*.sha256
+
+# Logs e arquivos temporários de execução/edição
+/logs/
+*.log
+*.log.*
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.bak
+*.orig
+*.rej
+
+# Travas temporárias de planilhas abertas no Excel/LibreOffice
+~$*
+.~lock.*#
+
+# Estado pessoal de editores (configurações compartilháveis não são excluídas)
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/shelf/
+.vscode/*.local.json
+
+# Metadados do sistema operacional
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
 
 # Instruções, configurações e históricos de ferramentas de IA
+# O prompt antigo não é documentação operacional nem dependência da aplicação.
 .agents/
 .codex/
-.aws/
 .claude/
 .cursor/
 .aider*
@@ -41,3 +111,6 @@ GEMINI.md
 .windsurfrules
 .clinerules
 05_PROMPT_CODEX.md
+
+# Permanecem versionáveis: código, testes, documentação, fixture Excel,
+# fontes/licenças, referências de design, requirements.lock e .env.example.

@@ -1,0 +1,53 @@
+/* Application behavior and legacy screens; dashboard geometry comes from reference.css. */
+.min-h-screen{min-height:100vh}
+.skip-link{position:fixed;top:-80px;left:16px;z-index:100;background:white;padding:12px 20px;border-radius:4px}.skip-link:focus{top:12px}
+a,button,summary,input,select{touch-action:manipulation}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,.cumulative-row:focus-visible{outline:2px solid #16428b;outline-offset:3px}
+.up{color:#116b38}.down{color:#ba1a1a}.neutral{color:#525e7d}.hint{color:#434751;font-size:13px;line-height:18px}.reference-panel .up,.reference-panel .down,.reference-panel .neutral{font:inherit}.reference-panel section{min-width:0}.reference-panel strong{font-weight:inherit}.reference-panel .metric-empty{font-size:14px}
+.reference-mini{position:relative;width:100%;height:96px}.reference-mini canvas{max-width:100%}
+.cumulative-row{position:relative}.cumulative-track{position:relative}.cumulative-fill{position:absolute;top:0}.cumulative-tooltip{display:none;position:absolute;z-index:20;bottom:calc(100% + 8px);left:0;max-width:100%;width:max-content;background:#002c69;color:white;border-radius:8px;padding:12px 16px;font-size:13px;line-height:20px;box-shadow:0 4px 16px #002c6920;pointer-events:none}.cumulative-tooltip strong,.cumulative-tooltip span{display:block}.cumulative-row:hover .cumulative-tooltip,.cumulative-row:focus .cumulative-tooltip{display:block}
+.export-control{position:relative;z-index:30}.export-control summary{cursor:pointer;list-style:none}.export-control summary::-webkit-details-marker{display:none}.export-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:230px;border:1px solid #c4c6d3;border-radius:8px;background:white;padding:8px;box-shadow:0 8px 24px #002c691a}.export-menu button{display:block;width:100%;text-align:left;font-size:14px;font-weight:600;padding:12px;border-radius:4px;color:#002c69}.export-menu button:hover{background:#f8f9fc}.export-menu button:disabled{opacity:.5}.export-status{position:fixed;z-index:40;right:24px;bottom:24px;max-width:calc(100vw - 32px);border:1px solid #c4c6d3;border-radius:8px;padding:16px 20px;background:white;color:#002c69;font-size:14px}
+.legacy-content{display:flex;flex-direction:column;gap:24px}.legacy-content section,.empty-card{padding:24px;border:1px solid #c4c6d3;border-radius:12px;background:white}.legacy-content h2,.empty-card h2{font-family:'Red Hat Text',sans-serif;font-size:20px;font-weight:700;line-height:26px;margin:0 0 16px}.legacy-content h3{font-size:16px;font-weight:600;margin-bottom:12px}.legacy-content p{margin-bottom:14px}.legacy-content .hint{font-size:14px;line-height:20px}.legacy-content label{display:block;font-size:13px;font-weight:600}.legacy-content input:not([type=checkbox]),.legacy-content select{display:block;width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #c4c6d3;border-radius:4px;margin-top:6px;background:white;font-size:14px;color:#1a1b20}.legacy-content input[type=file]{padding:20px;border-style:dashed;background:#f8f9fc}.legacy-content input[type=file]::file-selector-button{padding:8px 12px;margin-right:12px;border:1px solid #c4c6d3;border-radius:4px;color:#002c69;background:white}.legacy-content .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}.legacy-content button,.legacy-content .button-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:4px;background:#16428b;color:white;font-size:14px;font-weight:600}.legacy-content .table-wrap{width:100%;overflow-x:auto;border:1px solid #c4c6d3;border-radius:4px}.legacy-content table{width:100%;text-align:left;border-collapse:collapse;font-size:14px}.legacy-content th{font-size:13px;font-weight:600;color:white;background:#16428b}.legacy-content td,.legacy-content th{padding:12px 16px;border-bottom:1px solid #c4c6d3}.legacy-content .chart-wrap{position:relative;height:420px}.legacy-content .chart-wrap canvas{max-width:100%}.legacy-content .preview{padding:24px;background:#f8f9fc;border:1px solid #c4c6d3;border-radius:8px}.legacy-content .check{display:flex;align-items:center;gap:10px;margin:20px 0}.legacy-content .step-label{display:block;font-size:12px;font-weight:600;color:#16428b;margin-bottom:12px}.legacy-content .import-intro{max-width:680px;margin-bottom:24px}.legacy-content .back-link{color:#002c69;font-weight:600;font-size:14px}.message{padding:16px;border:1px solid;border-radius:8px}.message.error{background:#ffdad6;color:#93000a;border-color:#ffdad6}.message.success{background:#dcfce7;color:#0b4d27;border-color:#dcfce7}
+@media(max-width:639px){.legacy-content section{padding:20px}.legacy-content .fields{grid-template-columns:1fr}.legacy-content .chart-wrap{height:350px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.legacy-content .reference-import{padding:32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px}.legacy-content .reference-import .import-intro{margin:0;display:flex;flex-direction:column;align-items:center;gap:16px}.legacy-content .reference-import h2{font-size:18px;line-height:24px;margin:0}.legacy-content .reference-import .import-intro p{font-size:14px;line-height:20px;margin:0}.legacy-content .reference-import form{width:100%;max-width:448px;text-align:left}.legacy-content .reference-import .select-file-button{display:flex;margin:0 auto 12px;gap:8px}.legacy-content .reference-import input.file-input{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.reference-import #selected-file{text-align:center;overflow-wrap:anywhere}
+/* Shared header/content gutters keep both areas aligned at every breakpoint. */
+#main-content,.page-container{width:100%;max-width:calc((100% + 80rem)/2);padding-inline:8px}
+@media(min-width:640px){#main-content,.page-container{padding-inline:12px}}
+@media(min-width:1024px){#main-content,.page-container{padding-inline:16px}}
+/* A small type-scale increase improves reading without changing the design hierarchy. */
+.text-body-sm{font-size:.875rem;line-height:1.25rem}
+.text-body-md,.text-label-lg{font-size:.9375rem;line-height:1.375rem}
+.text-label-sm,.text-mono-sm{font-size:.8125rem;line-height:1.125rem}
+.text-label-md{font-size:.875rem;line-height:1.25rem}
+.text-title-md{font-size:1.0625rem;line-height:1.5rem}
+.text-headline-sm{font-size:1.25rem;line-height:1.625rem}
+.text-headline-lg{font-size:1.625rem;line-height:2.125rem}
+.text-display-md{font-size:2.375rem;line-height:2.875rem}
+.hint,.cumulative-tooltip{font-size:.875rem;line-height:1.25rem}
+.legacy-content label,.legacy-content th{font-size:.875rem}
+.legacy-content table,.legacy-content input:not([type=checkbox]),.legacy-content select,.legacy-content button,.legacy-content .button-link,.legacy-content .hint,.legacy-content .reference-import .import-intro p,.export-menu button{font-size:.9375rem;line-height:1.375rem}
+.legacy-content .reference-import h2{font-size:1.25rem;line-height:1.625rem}
+@media(max-width:639px){nav .text-label-lg{font-size:.875rem}}
+
+/* Match the comparison cards and distribute the taller bars across the chart. */
+.dashboard-comparison{align-items:stretch}
+.cumulative-card #cumulative-bars{flex:1;justify-content:space-between}
+.cumulative-card .cumulative-track{height:18px;flex-shrink:0}
+/* Semantic elements and text alternatives keep the existing visual layout. */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.institution-address{font-style:normal;display:flex;flex-direction:column;gap:8px}
+.cumulative-card{min-width:0}
+.legacy-content tbody th{background:transparent;color:inherit;font-weight:inherit}
+.cumulative-tooltip{pointer-events:auto}
+.cumulative-tooltip::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px}
+.cumulative-row:focus-within .cumulative-tooltip{display:block}
+.cumulative-row[data-tooltip-dismissed] .cumulative-tooltip{display:none}
+.legacy-content tbody th{font-size:inherit;line-height:inherit}
+
+.header-logo{display:block;width:51px;height:44px;object-fit:contain}
+
+.footer-layout{display:grid;grid-template-columns:minmax(100px,200px) minmax(140px,1fr);align-items:start;gap:32px}
+.footer-brand{align-self:start}
+.footer-logo{display:block;width:200px;max-width:100%;height:auto}
+.footer-sections{min-width:0;overflow-wrap:anywhere}
+@media(max-width:639px){.footer-layout{gap:16px}}

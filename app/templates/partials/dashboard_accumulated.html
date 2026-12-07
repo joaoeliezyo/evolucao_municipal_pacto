@@ -1,0 +1,23 @@
+{% set values = accumulated_data | map(attribute='evolucao') | reject('none') | list %}{% set has_negative = ([0] + values) | min < 0 %}
+          <!-- Right: Evolução acumulada no ano -->
+          <figure aria-labelledby="accumulated-title" aria-describedby="accumulated-description" class="cumulative-card lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col gap-4">
+            <figcaption class="flex flex-col gap-1">
+              <h2 id="accumulated-title" class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Evolução acumulada no ano</h2>
+              <p id="accumulated-description" class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                Posições {{ 'ganhas ou perdidas' if has_negative else 'ganhas' }} desde o primeiro registro de {{ ano }} até {{ meses[mes-1] | lower }}.
+              </p>
+            </figcaption>
+
+            <ol role="list" id="cumulative-bars" class="flex flex-col gap-3">
+{% set negative = [0] + (accumulated_data | map(attribute='evolucao') | reject('none') | list) %}
+{% set low = [0, negative | min] | min %}{% set high = [0, negative | max] | max %}{% set span = high - low if high != low else 1 %}
+{% for item in accumulated_data %}
+<li class="cumulative-row flex flex-col gap-1" {% if not report_mode %}tabindex="0"{% endif %} aria-labelledby="cumulative-name-{{ loop.index0 }} cumulative-value-{{ loop.index0 }}" aria-describedby="cumulative-tooltip-{{ loop.index0 }}">
+<div class="flex items-center justify-between gap-2"><span id="cumulative-name-{{ loop.index0 }}" class="font-label text-label-sm text-light-on-surface">{{ item.nome | municipality_name }}</span><span id="cumulative-value-{{ loop.index0 }}" class="font-mono text-mono-sm {{ 'text-success' if item.evolucao is not none and item.evolucao > 0 else 'text-light-error' if item.evolucao is not none and item.evolucao < 0 else 'text-light-on-surface-variant' }} tabular-nums">{{ ('+' if item.evolucao > 0 else '') ~ item.evolucao if item.evolucao is not none else 'Sem comparação' }}</span></div>
+<div aria-hidden="true" class="cumulative-track w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden">{% if item.evolucao %}<div class="cumulative-fill h-full rounded-full {{ 'bg-success' if item.evolucao > 0 else 'bg-light-error' }}" style="left: {{ (([0,item.evolucao] | min - low) / span * 100) }}%; width: {{ (item.evolucao | abs / span * 100) | round }}%"></div>{% endif %}</div>
+{% if report_mode %}<p class="report-comparison-detail">{{ item.mes_inicial[:3] | title }} {{ item.posicao_inicial }}º → {{ item.mes_atual[:3] | title }} {{ item.posicao_atual }}º · {{ item.situacao }}{% if item.evolucao %} · {{ item.evolucao | abs }} posições {{ 'ganhas' if item.evolucao > 0 else 'perdidas' }}{% endif %}</p>{% endif %}
+<div id="cumulative-tooltip-{{ loop.index0 }}" class="cumulative-tooltip" role="tooltip"><strong>{{ item.nome | municipality_name }}</strong><span>Início: {{ item.mes_inicial | title }} · {{ item.posicao_inicial }}º</span><span>Atual: {{ item.mes_atual | title }} · {{ item.posicao_atual }}º</span><span>{% if item.evolucao is not none %}{{ item.evolucao | abs }} posições {{ 'ganhas' if item.evolucao > 0 else 'perdidas' if item.evolucao < 0 else '(estável)' }}{% else %}Sem comparação{% endif %}</span><span>Situação: {{ item.situacao }}</span></div>
+</li>{% endfor %}
+            </ol>
+          </figure>
+

@@ -1,5 +1,7 @@
 # Revisão de segurança
 
+Para a estrutura atual e os procedimentos de deploy, consulte [Arquitetura](docs/ARQUITETURA.md) e [Implantação](docs/IMPLANTACAO.md). A preparação para Docker não acrescenta autenticação; os achados pendentes desta revisão continuam aplicáveis. Os resultados e a auditoria abaixo são registros da data indicada, não uma nova auditoria das dependências do lockfile.
+
 Revisão realizada em 02/10/2026 sobre o código local da aplicação e os pacotes instalados no ambiente virtual. O escopo inclui importação Excel, persistência, rotas HTTP, templates e geração de relatórios. Não inclui teste de intrusão, infraestrutura publicada ou auditoria do executável Chrome/Chromium e da biblioteca JavaScript Chart.js.
 
 ## Achados e tratamento

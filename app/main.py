@@ -8,13 +8,14 @@ from fastapi import FastAPI, Request, UploadFile, File, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import select, func, delete
+from sqlalchemy import select, func, delete, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from .database import Base, engine, SessionLocal
 from .models import ImportacaoPendente, Municipio, Periodo, Posicao
 from .services.import_service import MAX_BYTES, MESES, parse_excel, conflicts, persist
 from .schemas import ImportResult
+from .presentation import municipality_name
 from .services.ranking_service import dashboard, history
 
 ROOT = Path(__file__).resolve().parent
@@ -28,8 +29,20 @@ async def lifespan(app):
 
 app = FastAPI(title='Dashboard Pacto pelo Piauí', lifespan=lifespan)
 app.mount('/static', StaticFiles(directory=ROOT / 'static'), name='static')
-app.mount('/assets', StaticFiles(directory=ROOT.parent / 'assets'), name='assets')
+app.mount('/assets', StaticFiles(directory=ROOT / 'static' / 'assets'), name='assets')
 templates = Jinja2Templates(directory=ROOT / 'templates')
+templates.env.filters['municipality_name'] = municipality_name
+
+
+@app.get('/health', include_in_schema=False)
+def health():
+    """Verifica o processo HTTP e a conexão com o banco sem expor detalhes."""
+    try:
+        with SessionLocal() as session:
+            session.execute(text('SELECT 1'))
+    except SQLAlchemyError as exc:
+        raise HTTPException(status_code=503, detail='Banco indisponível.') from exc
+    return {'status': 'ok'}
 
 
 @app.middleware('http')

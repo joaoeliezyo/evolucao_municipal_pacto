@@ -1,41 +1,50 @@
-{% extends 'base.html' %}
-{% from 'macros.html' import evolution, history_chart, medal %}
-{% block page_heading %}Ranking de agilidade dos municípios{% if ano %} {{ ano }}{% endif %}{% endblock %}
-{% block page_subtitle %}Dashboard de evolução municipal · {% if mes %}{{ meses[mes-1] }} / {{ ano }}{% else %}Pacto pelo Piauí{% endif %}{% endblock %}
-{% block content %}
+{% extends 'base.html' %}{% from 'macros.html' import evolution %}{% block content_class %}reference-panel flex flex-col gap-6{% endblock %}{% block page_actions %}{% if rows %}<details class="export-control">        <summary data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon"  class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Exportar dados</span>
+        </summary>
+<div class="export-menu" role="group" aria-label="Formatos do relatório"><button type="button" data-export-format="pdf">PDF · 3 páginas</button><button type="button" data-export-format="png">PNG · 3 imagens (ZIP)</button></div></details><p id="export-status" class="export-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>{% endif %}{% endblock %}{% block content %}        <!-- Filter Bar -->
+        <section aria-labelledby="filters-title" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 id="filters-title" class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Período e município</h2>
+            <span id="filter-status" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Exibindo {{ rows | length }} {{ 'município' if rows | length == 1 else 'municípios' }}{% if mes %} em {{ meses[mes-1] | title }} de {{ ano }}{% endif %}</span>
+          </div>
+          <form action="/dashboard" method="get" aria-labelledby="filters-title" aria-describedby="filter-status" class="filters grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+            <label for="filter-ano" data-component-id="select-native" data-component-type="select" data-component-variant="native" class="lg:col-span-2 flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Ano</span>
+              <select id="filter-ano" name="ano" class="w-full min-h-[44px] px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">{% for year in anos %}<option value="{{ year }}" {% if ano == year %}selected{% endif %}>{{ year }}</option>{% endfor %}</select>
+            </label>
 
-<section class="dashboard-filters"><h2>Período e município</h2><form action="/dashboard" method="get" class="filters">
-<label>Ano<select name="ano" id="year-filter" {% if not anos %}disabled{% endif %}>{% for year in anos %}<option value="{{ year }}" {% if ano == year %}selected{% endif %}>{{ year }}</option>{% endfor %}</select></label>
-<label>Mês<select name="mes"><option value="0">Último disponível</option>{% for m in range(1,13) %}<option value="{{ m }}" {% if mes == m %}selected{% endif %}>{{ meses[m-1] }}</option>{% endfor %}</select></label>
-<label>Município<select name="municipio_id"><option value="0">Todos os municípios</option>{% for municipality in municipios %}<option value="{{ municipality.id }}" {% if municipio_id == municipality.id %}selected{% endif %}>{{ municipality.nome_exibicao }}</option>{% endfor %}</select></label><a class="button-link" href="/dashboard">Limpar filtros</a><noscript><button type="submit" {% if not anos %}disabled{% endif %}>Aplicar filtros</button></noscript></form>
+            <label for="filter-mes" data-component-id="select-native" data-component-type="select" data-component-variant="native" class="lg:col-span-3 flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Mês de referência</span>
+              <select id="filter-mes" name="mes" class="w-full min-h-[44px] px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"><option value="0">Último disponível</option>{% for m in range(1,13) %}<option value="{{ m }}" {% if mes == m %}selected{% endif %}>{{ meses[m-1] | title }}</option>{% endfor %}</select>
+            </label>
 
-</section>
-{% if rows %}
-{% include 'partials/indicators.html' %}
-<div class="dashboard-overview">
-{% include 'partials/positions.html' %}
-<section><h2>Histórico no ano</h2><p class="hint">Quanto menor a posição, melhor. A posição 1 aparece no topo do gráfico.</p>{{ history_chart(charts) }}</section>
-</div>
-<p class="hint">Gráficos interativos até {{ meses[mes-1] }} de {{ ano }}. Passe o mouse ou toque no gráfico para consultar cada mês.</p>
-<div class="municipal-cards">
-{% for row in rows %}
-{% set series = charts[loop.index0] %}
-{% set direction = 'positive' if row.evolucao is not none and row.evolucao > 0 else 'negative' if row.evolucao is not none and row.evolucao < 0 else 'stable' %}
-<section class="municipal-card {{ direction }}">
-<div class="municipal-card-heading"><span class="municipal-badge" title="Posição no ranking de evolução do período">{{ row.ranking_evolucao if row.ranking_evolucao is not none else '—' }}</span><h2 class="municipal-name"><a href="/municipios/{{ row.municipio_id }}">{{ row.nome }}</a>{{ medal(row.ranking_evolucao) }}</h2></div>
-<div class="mini-chart-scroll"><div class="mini-chart" style="min-width: {{ [280, series['values'] | length * 30] | max }}px"><canvas data-series="{{ loop.index0 }}" role="img" aria-label="Histórico de {{ row.nome }}. Quanto menor a posição, melhor.">Histórico mensal abaixo.</canvas></div></div>
-<div class="municipal-summary">
-<div class="previous-position"><span class="summary-label">Posição anterior ({{ meses[(mes-2) % 12][:3] }})</span><strong>{{ (row.anterior | string) ~ 'º' if row.anterior is not none else '—' }}</strong></div>
-<span class="position-arrow" aria-hidden="true">→</span>
-<div class="current-position"><span class="summary-label">Posição atual ({{ meses[mes-1][:3] }})</span><strong>{{ row.posicao }}º</strong></div>
-<div class="evolution-box"><span class="summary-label">Evolução</span>{% if row.evolucao is not none %}<strong>{{ '+' if row.evolucao > 0 else '' }}{{ row.evolucao }}</strong><span class="summary-unit">posições</span>{% else %}<span class="no-comparison">Sem comparação</span>{% endif %}</div>
-</div>
-</section>
-{% endfor %}</div>
-{% else %}<section><h2>Nenhuma posição encontrada</h2><p>Não há dados para os filtros selecionados.</p><a href="/imports">Importar uma planilha</a></section>{% endif %}
-{% if rows %}
-<details class="export-control"><summary aria-label="Exportar" title="Exportar"><img class="export-icon" src="/assets/export.svg" alt="" aria-hidden="true"></summary><div class="export-menu"><button type="button" data-export-format="png">PNG</button><button type="button" data-export-format="pdf">PDF</button></div></details>
-<p id="export-status" class="export-status" role="status" aria-live="polite" hidden></p>
-{% endif %}
-{% endblock %}
-{% block scripts %}<script src="/static/filters.js" defer></script><script src="/static/exports.js" defer></script><script src="/static/vendor/chart.umd.min.js" defer></script><script src="/static/dashboard.js" defer></script>{% endblock %}
+            <label for="filter-municipio" data-component-id="select-native" data-component-type="select" data-component-variant="native" class="lg:col-span-5 flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Município</span>
+              <select id="filter-municipio" name="municipio_id" class="w-full min-h-[44px] px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"><option value="0">Todos os municípios ({{ municipios | length }})</option>{% for municipality in municipios %}<option value="{{ municipality.id }}" {% if municipio_id == municipality.id %}selected{% endif %}>{{ municipality.nome_exibicao | municipality_name }}</option>{% endfor %}</select>
+            </label>
+
+            <div class="lg:col-span-2">
+              <a href="/dashboard" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" id="btn-clear-filters" class="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded bg-light-primary-container text-light-on-primary hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_alt_off</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Limpar filtros</span>
+              </a>
+            </div>
+          <noscript><button type="submit">Aplicar filtros</button></noscript></form>
+        </section>
+
+{% if rows %}{% include 'partials/dashboard_indicators.html' %}<div class="dashboard-comparison grid grid-cols-1 lg:grid-cols-12 gap-6">{% include 'partials/dashboard_positions.html' %}{% include 'partials/dashboard_accumulated.html' %}</div>        <!-- Interactive Monthly Series Grid -->
+        <section aria-labelledby="monthly-series-title" class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-col gap-0.5">
+              <h2 id="monthly-series-title" class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Séries históricas mensais (Jan–{{ meses[mes-1][:3] | title }} {{ ano }})</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Passe o cursor ou toque nos pontos do gráfico para consultar a posição exata de cada mês.</p>
+            </div>
+          </div>
+
+          <div id="sparkline-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+{% for row in rows %}{% set series = charts[loop.index0] %}{% include 'partials/municipal_card.html' %}{% endfor %}
+          </div>
+        </section>
+
+<script type="application/json" id="chart-data">{{ charts | tojson }}</script><script type="application/json" id="accumulated-data">{{ accumulated_data | tojson }}</script><p id="chart-message" class="hint" hidden>Os gráficos não puderam ser carregados. Consulte os dados nas tabelas.</p>{% else %}<section aria-labelledby="empty-title" class="empty-card"><h2 id="empty-title">Nenhuma posição encontrada</h2><p>Não há dados para os filtros selecionados.</p><a href="/imports">Importar uma planilha</a></section>{% endif %}{% endblock %}{% block scripts %}<script src="/static/filters.js" defer></script><script src="/static/exports.js" defer></script><script src="/static/vendor/chart.umd.min.js" defer></script><script src="/static/dashboard.js" defer></script>{% endblock %}

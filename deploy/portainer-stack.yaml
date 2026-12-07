@@ -1,0 +1,26 @@
+# Docker Standalone: publicar a imagem e definir PACTO_IMAGE no Portainer.
+services:
+  pacto:
+    image: ${PACTO_IMAGE:?Defina PACTO_IMAGE com a imagem publicada e sua tag}
+    init: true
+    restart: unless-stopped
+    # Aguarda relatórios em andamento antes de encerrar o processo.
+    stop_grace_period: 60s
+    ports:
+      - "${PACTO_BIND_ADDRESS:-127.0.0.1}:${PACTO_PORT:-8000}:8000"
+    environment:
+      DATABASE_URL: sqlite:////app/data/app.db
+    volumes:
+      - pacto-data:/app/data
+    shm_size: 256mb
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  pacto-data:
+    name: ${PACTO_VOLUME_NAME:-pacto-data}

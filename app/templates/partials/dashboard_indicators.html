@@ -1,0 +1,100 @@
+{% from 'macros.html' import evolution %}
+        <!-- Balanced 4-Column KPI Grid -->
+        <section aria-labelledby="indicators-title" class="indicators grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch"><h2 id="indicators-title" class="sr-only">Indicadores principais</h2>
+          <!-- KPI 1 -->
+          <article aria-labelledby="indicator-1" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h3 id="indicator-1" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Municípios exibidos</h3>
+              <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">location_city</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <p class="font-headline text-display-md text-light-primary tabular-nums" data-design-text-token="display-md">{{ rows | length }}</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">{{ 'Todos com comparação mensal ativa' if kpis.comparaveis == rows | length else (kpis.comparaveis | string) ~ ' com comparação mensal ativa' }}</p>
+            </div>
+          </article>
+
+          <!-- KPI 2 -->
+          <article aria-labelledby="indicator-2" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h3 id="indicator-2" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Melhor posição atual</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">{{ kpis.melhor_posicao.nome | title }}</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <p class="font-headline text-display-md text-light-primary tabular-nums" data-design-text-token="display-md">{{ kpis.melhor_posicao.posicao }}º</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Melhor colocação entre os exibidos</p>
+            </div>
+          </article>
+
+          <!-- KPI 3 -->
+          <article aria-labelledby="indicator-3" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h3 id="indicator-3" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Evolução mediana</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Mensal</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <p class="font-headline text-display-md text-success tabular-nums" data-design-text-token="display-md">{{ evolution(kpis.mediana) }}</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">{% if kpis.mediana is not none %}{{ 'Posição ganha' if kpis.mediana > 0 else 'Posição perdida' if kpis.mediana < 0 else 'Sem variação' }} frente a {{ meses[(mes-2)%12] | lower }}{% else %}Sem comparação no período{% endif %}</p>
+            </div>
+          </article>
+
+          <!-- KPI 4 -->
+          <article aria-labelledby="indicator-4" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h3 id="indicator-4" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Acumulada no ano</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">{{ meses[0][:3] | title }}–{{ meses[mes-1][:3] | title }}</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <p class="font-headline text-display-md text-success tabular-nums" data-design-text-token="display-md">{{ evolution(kpis.acumulada) }}</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Mediana desde o 1º registro de {{ ano }}</p>
+            </div>
+          </article>
+
+          <!-- KPI 5 -->
+          <article aria-labelledby="indicator-5" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h3 id="indicator-5" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Melhoraram</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">{{ ('%.1f' | format(kpis.percentuais['melhoraram'])).replace('.', ',') if kpis.comparaveis else '—' }}%</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <p class="font-headline text-headline-lg text-success tabular-nums" data-design-text-token="headline-lg">{{ kpis.contagens['melhoraram'] }} de {{ kpis.comparaveis }}</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Estáveis: {{ kpis.contagens.estaveis }} de {{ kpis.comparaveis }} ({{ ('%.1f' | format(kpis.percentuais.estaveis)).replace('.', ',') if kpis.comparaveis else '—' }}%)</p>
+            </div>
+          </article>
+
+          <!-- KPI 6 -->
+          <article aria-labelledby="indicator-6" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h3 id="indicator-6" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Pioraram</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">{{ ('%.1f' | format(kpis.percentuais['pioraram'])).replace('.', ',') if kpis.comparaveis else '—' }}%</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <p class="font-headline text-headline-lg text-light-error tabular-nums" data-design-text-token="headline-lg">{{ kpis.contagens['pioraram'] }} de {{ kpis.comparaveis }}</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Queda de posição frente a {{ meses[(mes-2)%12] | lower }}</p>
+            </div>
+          </article>
+
+          <!-- KPI 7 -->
+          <article aria-labelledby="indicator-7" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h3 id="indicator-7" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Maior evolução</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-gold-container text-on-gold-container font-label text-label-sm" data-design-text-token="label-sm">1º no mês</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <p class="font-headline text-headline-lg text-success tabular-nums" data-design-text-token="headline-lg">{{ evolution(subida.evolucao if subida else none) }}</p>
+              <p class="font-label text-label-md text-light-primary" data-design-text-token="label-md">{{ subida.nome | municipality_name if subida else 'Nenhuma subida no período' }}</p>
+            </div>
+          </article>
+
+          <!-- KPI 8 -->
+          <article aria-labelledby="indicator-8" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h3 id="indicator-8" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Maior queda</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm" data-design-text-token="label-sm">Atenção</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <p class="font-headline text-headline-lg text-light-error tabular-nums" data-design-text-token="headline-lg">{{ evolution(queda.evolucao if queda else none) }}</p>
+              <p class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">{{ queda.nome | municipality_name if queda else 'Nenhuma queda no período' }}</p>
+            </div>
+          </article>
+        </section>
+

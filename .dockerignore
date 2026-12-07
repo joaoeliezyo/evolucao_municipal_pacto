@@ -1,0 +1,30 @@
+# Somente os arquivos necessários ao build e à execução entram no contexto.
+**
+!Dockerfile
+!requirements.lock
+!app/
+!app/**
+
+# Arquivos locais não devem entrar na imagem, mesmo se criados dentro de app/.
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.venv/
+**/node_modules/
+**/.git/
+**/.aws/
+**/.codex/
+**/.agents/
+**/.env
+**/.env.*
+**/*.db
+**/*.db-*
+**/*.sqlite*
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.log
+**/*.tmp
+**/*.temp

@@ -1,0 +1,31 @@
+          <!-- Left: Posições atuais -->
+          <section aria-labelledby="positions-title" class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-5 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-col gap-0.5">
+                <h2 id="positions-title" class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Posições atuais</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Comparação direta entre {{ meses[(mes-2)%12] | lower }} e {{ meses[mes-1] | lower }} de {{ ano }}</p>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant bg-light-surface-container px-2.5 py-1 rounded" data-design-text-token="mono-sm">{{ rows | length }} registros</span>
+            </div>
+
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded border border-light-outline-variant">
+              <table aria-labelledby="positions-title" class="w-full text-left border-collapse">
+                <thead class="bg-light-primary-container text-light-on-primary">
+                  <tr>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md" data-design-text-token="label-md">Posição</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md" data-design-text-token="label-md">Município</th>
+                    <th scope="col" class="px-4 py-3 text-right font-label text-label-md" data-design-text-token="label-md">Anterior</th>
+                    <th scope="col" class="px-4 py-3 text-right font-label text-label-md" data-design-text-token="label-md">Atual</th>
+                    <th scope="col" class="px-4 py-3 text-right font-label text-label-md" data-design-text-token="label-md">Evolução</th>
+                  </tr>
+                </thead>
+<tbody id="ranking-table-body" class="divide-y divide-light-outline-variant">{% for row in table_rows %}
+<tr class="hover:bg-light-surface-container-low transition-colors duration-state-change"><td class="px-4 py-3 tabular-nums"><span class="inline-flex items-center justify-center min-w-[32px] px-2 py-0.5 rounded-full font-label text-label-sm {{ 'bg-gold-container text-on-gold-container' if row.ranking_evolucao in [1,2,3] else 'bg-light-surface-container text-light-on-surface-variant' }}">{{ (row.ranking_evolucao | string) ~ 'º' if row.ranking_evolucao is not none else '—' }}</span></td>
+<th scope="row" class="px-4 py-3 font-label text-label-lg text-light-primary"><a href="/municipios/{{ row.municipio_id }}">{{ row.nome | municipality_name }}</a></th>
+<td class="px-4 py-3 text-right font-body text-body-md text-light-on-surface-variant tabular-nums">{{ (row.anterior | string) ~ 'º' if row.anterior is not none else '—' }}</td>
+<td class="px-4 py-3 text-right font-label text-label-lg text-light-on-surface tabular-nums">{{ row.posicao }}º</td>
+<td class="px-4 py-3 text-right tabular-nums"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm {{ 'bg-success-container text-on-success-container' if row.evolucao is not none and row.evolucao > 0 else 'bg-light-error-container text-light-on-error-container' if row.evolucao is not none and row.evolucao < 0 else 'bg-light-surface-container text-light-on-surface-variant' }}">{{ evolution(row.evolucao) }}</span></td></tr>{% endfor %}</tbody>
+              </table>
+            </div>
+          </section>
+
